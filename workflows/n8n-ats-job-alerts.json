@@ -1,0 +1,40 @@
+{
+  "name": "ATS Job Alerts (Greenhouse, Lever, Ashby)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 24 }]
+        }
+      },
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/reborn_evo~ats-jobs-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "YOUR_APIFY_TOKEN" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"boards\": [\"ashby:linear\", \"greenhouse:stripe\", \"lever:spotify\"],\n  \"keywordFilter\": \"engineer\",\n  \"remoteOnly\": false,\n  \"maxJobsPerBoard\": 25\n}"
+      },
+      "name": "Fetch ATS Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [[{ "node": "Fetch ATS Jobs", "type": "main", "index": 0 }]]
+    }
+  }
+}
